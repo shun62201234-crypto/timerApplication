@@ -20,6 +20,8 @@ export const state: AppState = {
         seconds: 0,
         paused: false,
         running: false,
+        remainingTime: 0,
+        endTime: null,
         history: [],
     },
 
