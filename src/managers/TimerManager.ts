@@ -55,5 +55,18 @@ export class TimerManager {
         if(totalSeconds <= 0) {
             return;
         }
+
+        // ピッカーで選択した時間をタイマーの状態に反映する
+        this.pickerState.hour = this.pickerState.hour;
+        this.pickerState.minute = this.pickerState.minute;
+        this.pickerState.second = this.pickerState.second;
+
+        // タイマーを動作中にする
+        this.timerState.running = true;
+
+        // 一時停止状態を解除する
+        this.timerState.paused = false;
     }
+
+    
 }
