@@ -10,11 +10,10 @@ canChangeMode()	モードを切り替えられるか確認する
 
 import type { PickerState } from "../states/PickerState";
 import type { TimerState } from "../states/TimerState";
-import { timeToSeconds } from "../utils/time";
+import { secondsToTime, timeToSeconds } from "../utils/time";
 
 export class TimerManager {
-    /** タイマーの状態(残り時間やタイマーが動作中かどうかなど、タイマーに関する情報を管理する。）
-    ) */
+    /** タイマーの状態（残り時間や動作状況など、タイマーに関する情報を管理する。） */
     private timerState: TimerState;
 
     /** 時間選択ピッカーの状態（ピッカーで現在選択されている時・分・秒を取得するために使用する。） */
@@ -56,17 +55,55 @@ export class TimerManager {
             return;
         }
 
+        // すでに繰り返し処理が動いていたら停止する
+        if (this.timerInterval !== null) {
+            window.clearInterval(this.timerInterval);
+            this.timerInterval = null;
+        }
+
         // ピッカーで選択した時間をタイマーの状態に反映する
-        this.pickerState.hour = this.pickerState.hour;
-        this.pickerState.minute = this.pickerState.minute;
-        this.pickerState.second = this.pickerState.second;
+        this.timerState.hours = this.pickerState.hour;
+        this.timerState.minutes = this.pickerState.minute;
+        this.timerState.seconds = this.pickerState.second;
 
         // タイマーを動作中にする
         this.timerState.running = true;
 
         // 一時停止状態を解除する
         this.timerState.paused = false;
-    }
-
     
+        // 1秒ごとに残り時間を更新する
+        this.timerInterval = window.setInterval(() => {
+            // 一時停止中は何もしない
+            if (this.timerState.paused) {
+                return;
+            }
+
+            // 現在の残り時間を秒数に変換する
+            const currentSeconds = timeToSeconds(this.timerState.hours, this.timerState.minutes, this.timerState.seconds);
+
+            // 残り1秒以下なら0秒にして停止する
+            if (currentSeconds <= 1) {
+                this.timerState.hours = 0;
+                this.timerState.minutes = 0;
+                this.timerState.seconds = 0;
+
+                if (this.timerInterval !== null) {
+                window.clearInterval(this.timerInterval);
+                this.timerInterval = null;
+                }
+
+                this.timerState.running = false;
+                
+                return;
+            }
+
+            // 残り時間を1秒減らす
+            const next = secondsToTime(currentSeconds - 1);
+
+            this.timerState.hours = next.hours;
+            this.timerState.minutes = next.minutes;
+            this.timerState.seconds = next.seconds;
+        }, 1000);
+    }
 }
